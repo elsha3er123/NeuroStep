@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Shoe - مشروع القدم السكري</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .device-status {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .connected {
+            background-color: var(--success-color);
+            box-shadow: 0 0 8px var(--success-color);
+        }
+        
+        .disconnected {
+            background-color: var(--accent-color);
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-title {
+            text-align: center;
+            margin: 30px 0;
+            color: var(--primary-color);
+            font-size: 2rem;
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        input, select, button, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .sensor-panel {
+            background-color: var(--light-color);
+            border-left: 5px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .sensor-panel.live {
+            border-left-color: var(--success-color);
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.2);
+        }
+        
+        .sensor-panel.error {
+            border-left-color: var(--accent-color);
+        }
+        
+        .sensor-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #bdc3c7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sensor-id {
+            font-size: 0.8rem;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        
+        .sensor-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            text-align: center;
+            margin: 10px 0;
+            transition: all 0.5s ease;
+        }
+        
+        .sensor-value.live {
+            color: var(--success-color);
+            transform: scale(1.05);
+        }
+        
+        .sensor-unit {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-left: 5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .patient-id {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 3px solid var(--secondary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .controls button {
+            width: calc(33.333% - 10px);
+            min-width: 150px;
+        }
+        
+        .device-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .device-controls button {
+            width: auto;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #7f8c8d;
+            border-top: 1px solid #ddd;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls button, .device-controls button {
+                width: 100%;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .device-status {
+                position: static;
+                transform: none;
+                justify-content: center;
+                margin-top: 15px;
+            }
+        }
+        
+        .pressure-result {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-right: 5px solid var(--secondary-color);
+        }
+        
+        .pressure-value {
+            font-size: 2rem;
+            color: var(--accent-color);
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .joint-coordinates {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .joint-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .coordinate {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #dee2e6;
+        }
+        
+        .coordinate:last-child {
+            border-bottom: none;
+        }
+        
+        .device-image-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .device-image-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 3px solid var(--secondary-color);
+            border-radius: 10px;
+            padding: 10px;
+            background-color: white;
+        }
+        
+        .device-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--secondary-color);
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background-color: #e8f4fc;
+            border-color: var(--primary-color);
+        }
+        
+        .upload-area.dragover {
+            background-color: #d4edda;
+            border-color: var(--success-color);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        
+        .device-config {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .config-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .config-label {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .config-value {
+            font-family: monospace;
+            background-color: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        .connection-log {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #4a6572;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .log-time {
+            color: #3498db;
+        }
+        
+        .log-success {
+            color: #27ae60;
+        }
+        
+        .log-error {
+            color: #e74c3c;
+        }
+        
+        .log-warning {
+            color: #f39c12;
+        }
+        
+        .real-time-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: var(--success-color);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="device-status">
+                <div class="status-indicator disconnected" id="connectionStatus"></div>
+                <span id="connectionText">غير متصل بالجهاز</span>
+            </div>
+            <h1>Smart Shoe - القدم السكري</h1>
+            <p>نظام مراقبة وعلاج القدم السكري باستخدام أجهزة استشعار متطورة</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <h2 class="main-title">نظام Smart Shoe المتكامل</h2>
+        
+        <div class="section">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('patient-form')">بيانات المريض</button>
+                <button class="tab" onclick="switchTab('sensor-data')">بيانات الاستشعار الحي</button>
+                <button class="tab" onclick="switchTab('device-management')">إدارة الجهاز</button>
+                <button class="tab" onclick="switchTab('patients-list')">قائمة المرضى</button>
+                <button class="tab" onclick="switchTab('device-image')">صورة الجهاز</button>
+            </div>
+            
+            <div id="patient-form" class="tab-content active">
+                <form id="patientForm">
+                    <div class="grid-container">
+                        <div class="form-group">
+                            <label for="patientName">اسم المريض:</label>
+                            <input type="text" id="patientName" placeholder="أدخل اسم المريض" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="patientAge">العمر:</label>
+                            <input type="number" id="patientAge" placeholder="أدخل العمر" min="1" max="120" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="patientWeight">الوزن (كجم):</label>
+                            <input type="number" id="patientWeight" placeholder="أدخل الوزن بالكيلوجرام" min="20" max="200" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patientNote">ملاحظات:</label>
+                        <textarea id="patientNote" rows="3" placeholder="أي ملاحظات إضافية عن حالة المريض"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">حفظ بيانات المريض</button>
+                </form>
+                
+                <div id="pressureResult" class="pressure-result" style="display: none;">
+                    <h3>نتائج حساب الضغط:</h3>
+                    <p>تم حساب ضغط المريض بناءً على الوزن المدخل:</p>
+                    <div class="pressure-value" id="pressureValue">0.00</div>
+                    <p>كجم/سم² (سيتم تحديث هذه القيمة ببيانات حقيقية من الجهاز)</p>
+                </div>
+            </div>
+            
+            <div id="sensor-data" class="tab-content">
+                <div class="patient-id">رقم المريض: <span id="displayPatientId">2</span> - الاسم: <span id="displayPatientName">patron 2</span></div>
+                
+                <div class="device-controls">
+                    <button class="btn btn-success" onclick="startLiveData()">
+                        <span class="real-time-indicator" id="liveIndicator" style="display: none;"></span>
+                        بدء البث المباشر
+                    </button>
+                    <button class="btn btn-danger" onclick="stopLiveData()">إيقاف البث</button>
+                    <button class="btn" onclick="calibrateSensors()">معايرة أجهزة الاستشعار</button>
+                </div>
+                
+                <h3>بيانات أجهزة الاستشعار المباشرة:</h3>
+                <div class="sensor-grid">
+                    <div class="sensor-panel" id="psPanel">
+                        <div class="sensor-title">
+                            <span>PS - مستشعر الضغط</span>
+                            <span class="sensor-id">ID: PS001</span>
+                        </div>
+                        <div class="sensor-value" id="psValue">0</div>
+                        <p>الوحدة: <span class="sensor-unit">كجم/سم²</span></p>
+                        <div class="sensor-status" id="psStatus">في انتظار البيانات...</div>
+                    </div>
+                    
+                    <div class="sensor-panel" id="tsPanel">
+                        <div class="sensor-title">
+                            <span>TS - مستشعر درجة الحرارة</span>
+                            <span class="sensor-id">ID: TS002</span>
+                        </div>
+                        <div class="sensor-value" id="tsValue">0</div>
+                        <p>الوحدة: <span class="sensor-unit">°C</span></p>
+                        <div class="sensor-status" id="tsStatus">في انتظار البيانات...</div>
+                    </div>
+                    
+                    <div class="sensor-panel" id="msPanel">
+                        <div class="sensor-title">
+                            <span>MS - مستشعر الحركة</span>
+                            <span class="sensor-id">ID: MS003</span>
+                        </div>
+                        <div class="sensor-value" id="msValue">0</div>
+                        <p>الوحدة: <span class="sensor-unit">م/ث²</span></p>
+                        <div class="sensor-status" id="msStatus">في انتظار البيانات...</div>
+                    </div>
+                    
+                    <div class="sensor-panel" id="lrPanel">
+                        <div class="sensor-title">
+                            <span>LR - مستشعر معدل النبض</span>
+                            <span class="sensor-id">ID: LR004</span>
+                        </div>
+                        <div class="sensor-value" id="lrValue">0</div>
+                        <p>الوحدة: <span class="sensor-unit">نبضة/دقيقة</span></p>
+                        <div class="sensor-status" id="lrStatus">في انتظار البيانات...</div>
+                    </div>
+                    
+                    <div class="sensor-panel" id="icPanel">
+                        <div class="sensor-title">
+                            <span>IC - مستشعر التيار</span>
+                            <span class="sensor-id">ID: IC005</span>
+                        </div>
+                        <div class="sensor-value" id="icValue">0</div>
+                        <p>الوحدة: <span class="sensor-unit">مللي أمبير</span></p>
+                        <div class="sensor-status" id="icStatus">في انتظار البيانات...</div>
+                    </div>
+                </div>
+                
+                <h3>بيانات المشي:</h3>
+                <div class="grid-container">
+                    <div class="sensor-panel">
+                        <div class="sensor-title">S/Min - خطوات في الدقيقة</div>
+                        <div class="sensor-value" id="stepsValue">0</div>
+                        <div class="sensor-status" id="stepsStatus">في انتظار البيانات...</div>
+                    </div>
+                    
+                    <div class="sensor-panel">
+                        <div class="sensor-title">Acc. - التسارع</div>
+                        <div class="sensor-value" id="accValue">0</div>
+                        <div class="sensor-status" id="accStatus">في انتظار البيانات...</div>
+                    </div>
+                    
+                    <div class="sensor-panel">
+                        <div class="sensor-title">Time - الوقت</div>
+                        <div class="sensor-value" id="timeValue">0</div>
+                        <div class="sensor-status" id="timeStatus">في انتظار البيانات...</div>
+                    </div>
+                    
+                    <div class="sensor-panel">
+                        <div class="sensor-title">Distan - المسافة</div>
+                        <div class="sensor-value" id="distanceValue">0</div>
+                        <div class="sensor-status" id="distanceStatus">في انتظار البيانات...</div>
+                    </div>
+                </div>
+                
+                <h3>إحداثيات المفاصل:</h3>
+                <div class="sensor-grid">
+                    <div class="joint-coordinates">
+                        <div class="joint-title">Hip (الورك)</div>
+                        <div class="coordinate">
+                            <span>X:</span>
+                            <span id="hipX">-</span>
+                        </div>
+                        <div class="coordinate">
+                            <span>Y:</span>
+                            <span id="hipY">-</span>
+                        </div>
+                        <div class="coordinate">
+                            <span>Z:</span>
+                            <span id="hipZ">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="joint-coordinates">
+                        <div class="joint-title">Knee (الركبة)</div>
+                        <div class="coordinate">
+                            <span>X:</span>
+                            <span id="kneeX">-</span>
+                        </div>
+                        <div class="coordinate">
+                            <span>Y:</span>
+                            <span id="kneeY">-</span>
+                        </div>
+                        <div class="coordinate">
+                            <span>Z:</span>
+                            <span id="kneeZ">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="joint-coordinates">
+                        <div class="joint-title">Ankel (الكاحل)</div>
+                        <div class="coordinate">
+                            <span>X:</span>
+                            <span id="ankleX">-</span>
+                        </div>
+                        <div class="coordinate">
+                            <span>Y:</span>
+                            <span id="ankleY">-</span>
+                        </div>
+                        <div class="coordinate">
+                            <span>Z:</span>
+                            <span id="ankleZ">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="device-management" class="tab-content">
+                <h3>إدارة جهاز Smart Shoe:</h3>
+                
+                <div class="device-config">
+                    <div class="config-item">
+                        <div class="config-label">حالة الاتصال:</div>
+                        <div class="config-value" id="deviceConnectionStatus">غير متصل</div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="config-label">رقم الجهاز:</div>
+                        <div class="config-value">SS-2023-001</div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="config-label">إصدار البرنامج:</div>
+                        <div class="config-value">v2.1.4</div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="config-label">عدد أجهزة الاستشعار:</div>
+                        <div class="config-value">5 مستشعرات نشطة</div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="config-label">آخر معايرة:</div>
+                        <div class="config-value" id="lastCalibration">لم تتم المعايرة بعد</div>
+                    </div>
+                </div>
+                
+                <div class="device-controls">
+                    <button class="btn btn-success" onclick="connectToDevice()">الاتصال بالجهاز</button>
+                    <button class="btn btn-danger" onclick="disconnectDevice()">قطع الاتصال</button>
+                    <button class="btn btn-warning" onclick="updateFirmware()">تحديث البرنامج</button>
+                    <button class="btn" onclick="runDiagnostics()">تشخيص الأعطال</button>
+                </div>
+                
+                <h3>سجل الاتصال:</h3>
+                <div class="connection-log" id="connectionLog">
+                    <div class="log-entry"><span class="log-time">[12:30:00]</span> <span class="log-warning">جاري البحث عن أجهزة Smart Shoe...</span></div>
+                </div>
+            </div>
+            
+            <div id="patients-list" class="tab-content">
+                <h3>قائمة المرضى المسجلين:</h3>
+                <table id="patientsTable">
+                    <thead>
+                        <tr>
+                            <th>رقم المريض</th>
+                            <th>الاسم</th>
+                            <th>العمر</th>
+                            <th>الوزن (كجم)</th>
+                            <th>آخر قراءة للضغط</th>
+                            <th>تاريخ التسجيل</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody">
+                        <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="device-image" class="tab-content">
+                <h3>صورة جهاز Smart Shoe:</h3>
+                
+                <div class="device-image-section">
+                    <div class="device-image-container">
+                        <img src="" alt="صورة جهاز Smart Shoe" class="device-image" id="deviceImage" style="display: none;">
+                        <div id="noImageMessage" style="padding: 40px; color: #7f8c8d;">
+                            <div style="font-size: 4rem; margin-bottom: 20px;">📷</div>
+                            <p>لا توجد صورة للجهاز حالياً</p>
+                            <p>قم برفع صورة لجهاز Smart Shoe الخاص بك</p>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('imageUpload').click()">
+                        <div class="upload-icon">⬆️</div>
+                        <h4>انقر أو اسحب وأفلت صورة الجهاز هنا</h4>
+                        <p>الحد الأقصى لحجم الملف: 5 ميجابايت</p>
+                        <p>صيغ الملفات المسموحة: JPG, PNG, GIF</p>
+                        <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-success" onclick="document.getElementById('imageUpload').click()">رفع صورة جديدة</button>
+                        <button class="btn btn-danger" onclick="removeDeviceImage()" style="display: none;" id="removeImageBtn">حذف الصورة</button>
+                    </div>
+                </div>
+                
+                <div class="device-config">
+                    <h4>معلومات الجهاز من الصورة:</h4>
+                    <div class="config-item">
+                        <div class="config-label">اسم الملف:</div>
+                        <div class="config-value" id="fileName">لا يوجد ملف</div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="config-label">حجم الملف:</div>
+                        <div class="config-value" id="fileSize">0 كيلوبايت</div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="config-label">تاريخ الرفع:</div>
+                        <div class="config-value" id="uploadDate">--/--/----</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-success" onclick="printResults()">طباعة النتائج</button>
+            <button class="btn" onclick="newTest()">اختبار جديد</button>
+            <button class="btn btn-warning" onclick="exportData()">تصدير البيانات</button>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <div class="container">
+            <p>Smart Shoe Project - مشروع علاج القدم السكري باستخدام أجهزة الاستشعار الذكية</p>
+            <p>جميع البيانات تعرض بشكل مباشر من الجهاز المتصل | النسخة 2.0</p>
+            <p>جميع الحقوق محفوظة © 2023</p>
+        </div>
+    </div>
+    
+    <script>
+        // حالة النظام
+        let systemState = {
+            deviceConnected: false,
+            liveDataActive: false,
+            currentPatient: null,
+            patients: [],
+            deviceImage: null,
+            sensorData: {}
+        };
+        
+        // محاكاة بيانات من جهاز حقيقي
+        const mockDevice = {
+            deviceId: "SS-2023-001",
+            firmwareVersion: "v2.1.4",
+            sensors: [
+                { id: "PS001", type: "pressure", name: "PS", unit: "كجم/سم²", min: 0, max: 10 },
+                { id: "TS002", type: "temperature", name: "TS", unit: "°C", min: 20, max: 45 },
+                { id: "MS003", type: "motion", name: "MS", unit: "م/ث²", min: 0, max: 20 },
+                { id: "LR004", type: "pulse", name: "LR", unit: "نبضة/دقيقة", min: 40, max: 120 },
+                { id: "IC005", type: "current", name: "IC", unit: "مللي أمبير", min: 0, max: 100 }
+            ],
+            lastCalibration: null
+        };
+        
+        // محاكاة اتصال بجهاز Smart Shoe
+        let liveDataInterval = null;
+        let connectionLog = [];
+        
+        // تحويل بين علامات التبويب
+        function switchTab(tabName) {
+            // إخفاء جميع المحتويات
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إزالة النشاط من جميع علامات التبويب
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إظهار المحتوى المطلوب
+            document.getElementById(tabName).classList.add('active');
+            
+            // تفعيل علامة التبويب المحددة
+            event.target.classList.add('active');
+            
+            // إذا كانت قائمة المرضى، قم بتحديث الجدول
+            if (tabName === 'patients-list') {
+                updatePatientsTable();
+            }
+            
+            // إذا كانت صفحة الجهاز، تحقق من وجود صورة
+            if (tabName === 'device-image') {
+                checkDeviceImage();
+            }
+        }
+        
+        // تحديث حالة الاتصال في الواجهة
+        function updateConnectionStatus(connected) {
+            systemState.deviceConnected = connected;
+            const statusIndicator = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('connectionText');
+            const deviceStatus = document.getElementById('deviceConnectionStatus');
+            
+            if (connected) {
+                statusIndicator.className = 'status-indicator connected';
+                statusText.textContent = 'متصل بالجهاز';
+                deviceStatus.textContent = 'متصل';
+                deviceStatus.style.color = '#27ae60';
+                addToLog('تم الاتصال بجهاز Smart Shoe بنجاح', 'success');
+            } else {
+                statusIndicator.className = 'status-indicator disconnected';
+                statusText.textContent = 'غير متصل بالجهاز';
+                deviceStatus.textContent = 'غير متصل';
+                deviceStatus.style.color = '#e74c3c';
+                addToLog('تم قطع الاتصال بالجهاز', 'warning');
+            }
+        }
+        
+        // إضافة رسالة إلى سجل الاتصال
+        function addToLog(message, type = 'info') {
+            const now = new Date();
+            const timeString = `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+            
+            const logEntry = {
+                time: timeString,
+                message: message,
+                type: type
+            };
+            
+            connectionLog.push(logEntry);
+            
+            // تحديث واجهة سجل الاتصال
+            const logContainer = document.getElementById('connectionLog');
+            const entryElement = document.createElement('div');
+            entryElement.className = 'log-entry';
+            
+            let typeClass = '';
+            if (type === 'success') typeClass = 'log-success';
+            else if (type === 'error') typeClass = 'log-error';
+            else if (type === 'warning') typeClass = 'log-warning';
+            
+            entryElement.innerHTML = `<span class="log-time">${timeString}</span> <span class="${typeClass}">${message}</span>`;
+            
+            logContainer.appendChild(entryElement);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        // الاتصال بالجهاز (محاكاة)
+        function connectToDevice() {
+            if (systemState.deviceConnected) {
+                alert('الجهاز متصل بالفعل!');
+                return;
+            }
+            
+            addToLog('جاري الاتصال بجهاز Smart Shoe...', 'warning');
+            
+            // محاكاة تأخير الاتصال
+            setTimeout(() => {
+                updateConnectionStatus(true);
+                mockDevice.lastCalibration = new Date().toLocaleDateString('ar-EG');
+                document.getElementById('lastCalibration').textContent = mockDevice.lastCalibration;
+                
+                // تحديث بيانات أجهزة الاستشعار بعد الاتصال
+                updateAllSensorData();
+            }, 1500);
+        }
+        
+        // قطع الاتصال بالجهاز
+        function disconnectDevice() {
+            if (!systemState.deviceConnected) {
+                alert('الجهاز غير متصل بالفعل!');
+                return;
+            }
+            
+            updateConnectionStatus(false);
+            stopLiveData();
+        }
+        
+        // تحديث بيانات جميع أجهزة الاستشعار
+        function updateAllSensorData() {
+            if (!systemState.deviceConnected) {
+                addToLog('لا يمكن تحديث البيانات - الجهاز غير متصل', 'error');
+                return;
+            }
+            
+            // تحديث بيانات أجهزة الاستشعار الرئيسية
+            mockDevice.sensors.forEach(sensor => {
+                const value = (Math.random() * (sensor.max - sensor.min) + sensor.min).toFixed(2);
+                systemState.sensorData[sensor.id] = parseFloat(value);
+                
+                // تحديث الواجهة
+                const valueElement = document.getElementById(`${sensor.name.toLowerCase()}Value`);
+                const panelElement = document.getElementById(`${sensor.name.toLowerCase()}Panel`);
+                const statusElement = document.getElementById(`${sensor.name.toLowerCase()}Status`);
+                
+                if (valueElement) {
+                    valueElement.textContent = value;
+                    
+                    // إضافة تأثير التحديث الحي
+                    valueElement.classList.add('live');
+                    setTimeout(() => {
+                        valueElement.classList.remove('live');
+                    }, 500);
+                }
+                
+                if (panelElement) {
+                    panelElement.classList.add('live');
+                    setTimeout(() => {
+                        panelElement.classList.remove('live');
+                    }, 500);
+                }
+                
+                if (statusElement) {
+                    statusElement.textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')}`;
+                    statusElement.style.color = '#27ae60';
+                }
+            });
+            
+            // تحديث بيانات المشي
+            const walkingData = {
+                steps: Math.floor(Math.random() * 50 + 10),
+                acceleration: (Math.random() * 5).toFixed(2),
+                time: Math.floor(Math.random() * 30 + 5),
+                distance: Math.floor(Math.random() * 200 + 50)
+            };
+            
+            document.getElementById('stepsValue').textContent = walkingData.steps;
+            document.getElementById('accValue').textContent = walkingData.acceleration;
+            document.getElementById('timeValue').textContent = walkingData.time;
+            document.getElementById('distanceValue').textContent = walkingData.distance;
+            
+            // تحديث إحداثيات المفاصل
+            const jointData = {
+                hip: { x: (Math.random() * 10).toFixed(2), y: (Math.random() * 10).toFixed(2), z: (Math.random() * 10).toFixed(2) },
+                knee: { x: (Math.random() * 10).toFixed(2), y: (Math.random() * 10).toFixed(2), z: (Math.random() * 10).toFixed(2) },
+                ankle: { x: (Math.random() * 10).toFixed(2), y: (Math.random() * 10).toFixed(2), z: (Math.random() * 10).toFixed(2) }
+            };
+            
+            document.getElementById('hipX').textContent = jointData.hip.x;
+            document.getElementById('hipY').textContent = jointData.hip.y;
+            document.getElementById('hipZ').textContent = jointData.hip.z;
+            
+            document.getElementById('kneeX').textContent = jointData.knee.x;
+            document.getElementById('kneeY').textContent = jointData.knee.y;
+            document.getElementById('kneeZ').textContent = jointData.knee.z;
+            
+            document.getElementById('ankleX').textContent = jointData.ankle.x;
+            document.getElementById('ankleY').textContent = jointData.ankle.y;
+            document.getElementById('ankleZ').textContent = jointData.ankle.z;
+            
+            // تحديث ضغط المريض من جهاز الاستشعار الحقيقي
+            if (systemState.sensorData.PS001) {
+                document.getElementById('pressureValue').textContent = systemState.sensorData.PS001;
+                const pressureResult = document.getElementById('pressureResult');
+                if (pressureResult.style.display === 'none') {
+                    pressureResult.style.display = 'block';
+                }
+            }
+        }
+        
+        // بدء البث المباشر للبيانات
+        function startLiveData() {
+            if (!systemState.deviceConnected) {
+                alert('يرجى الاتصال بالجهاز أولاً!');
+                return;
+            }
+            
+            if (systemState.liveDataActive) {
+                alert('البث المباشر يعمل بالفعل!');
+                return;
+            }
+            
+            systemState.liveDataActive = true;
+            document.getElementById('liveIndicator').style.display = 'inline-block';
+            
+            // تحديث البيانات كل ثانيتين
+            liveDataInterval = setInterval(updateAllSensorData, 2000);
+            
+            addToLog('بدأ البث المباشر للبيانات من الجهاز', 'success');
+            alert('تم بدء البث المباشر للبيانات من الجهاز');
+        }
+        
+        // إيقاف البث المباشر
+        function stopLiveData() {
+            if (!systemState.liveDataActive) {
+                return;
+            }
+            
+            systemState.liveDataActive = false;
+            clearInterval(liveDataInterval);
+            document.getElementById('liveIndicator').style.display = 'none';
+            
+            addToLog('تم إيقاف البث المباشر للبيانات', 'warning');
+        }
+        
+        // معايرة أجهزة الاستشعار
+        function calibrateSensors() {
+            if (!systemState.deviceConnected) {
+                alert('يرجى الاتصال بالجهاز أولاً!');
+                return;
+            }
+            
+            addToLog('جاري معايرة أجهزة الاستشعار...', 'warning');
+            
+            // محاكاة عملية المعايرة
+            setTimeout(() => {
+                mockDevice.lastCalibration = new Date().toLocaleDateString('ar-EG');
+                document.getElementById('lastCalibration').textContent = mockDevice.lastCalibration;
+                
+                addToLog('تمت معايرة أجهزة الاستشعار بنجاح', 'success');
+                alert('تمت معايرة أجهزة الاستشعار بنجاح!');
+            }, 3000);
+        }
+        
+        // تحديث برنامج الجهاز
+        function updateFirmware() {
+            if (!systemState.deviceConnected) {
+                alert('يرجى الاتصال بالجهاز أولاً!');
+                return;
+            }
+            
+            addToLog('جاري البحث عن تحديثات البرنامج...', 'warning');
+            
+            // محاكاة عملية التحديث
+            setTimeout(() => {
+                addToLog('تم العثور على تحديث جديد: v2.2.0', 'success');
+                
+                if (confirm('تم العثور على تحديث جديد للبرنامج. هل تريد التحديث الآن؟')) {
+                    addToLog('جاري تثبيت التحديث...', 'warning');
+                    
+                    setTimeout(() => {
+                        mockDevice.firmwareVersion = 'v2.2.0';
+                        addToLog('تم تحديث برنامج الجهاز بنجاح إلى الإصدار v2.2.0', 'success');
+                        alert('تم تحديث برنامج الجهاز بنجاح!');
+                    }, 4000);
+                }
+            }, 2000);
+        }
+        
+        // تشخيص الأعطال
+        function runDiagnostics() {
+            if (!systemState.deviceConnected) {
+                alert('يرجى الاتصال بالجهاز أولاً!');
+                return;
+            }
+            
+            addToLog('جاري تشخيص حالة الجهاز...', 'warning');
+            
+            // محاكاة عملية التشخيص
+            setTimeout(() => {
+                const diagnostics = [
+                    { component: 'مستشعر الضغط (PS)', status: '✅ سليم' },
+                    { component: 'مستشعر الحرارة (TS)', status: '✅ سليم' },
+                    { component: 'مستشعر الحركة (MS)', status: '⚠️ يحتاج معايرة' },
+                    { component: 'مستشعر النبض (LR)', status: '✅ سليم' },
+                    { component: 'مستشعر التيار (IC)', status: '✅ سليم' },
+                    { component: 'البطارية', status: '🔋 85%' },
+                    { component: 'ذاكرة الجهاز', status: '💾 65% مستخدمة' }
+                ];
+                
+                let report = 'تقرير تشخيص الجهاز:\n\n';
+                diagnostics.forEach(item => {
+                    report += `${item.component}: ${item.status}\n`;
+                    addToLog(`${item.component}: ${item.status}`, item.status.includes('✅') ? 'success' : 'warning');
+                });
+                
+                alert(report);
+            }, 2500);
+        }
+        
+        // معالجة تقديم نموذج المريض
+        document.getElementById('patientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('patientName').value;
+            const age = document.getElementById('patientAge').value;
+            const weight = parseFloat(document.getElementById('patientWeight').value);
+            const note = document.getElementById('patientNote').value;
+            
+            // إنشاء معرف فريد للمريض
+            const patientId = systemState.patients.length > 0 ? 
+                Math.max(...systemState.patients.map(p => p.id)) + 1 : 1;
+            
+            // حساب الضغط (سيتم استبداله ببيانات حقيقية من الجهاز)
+            const pressure = (weight / 300).toFixed(2);
+            
+            // إضافة المريض إلى النظام
+            const newPatient = {
+                id: patientId,
+                name: name,
+                age: age,
+                weight: weight,
+                pressure: pressure,
+                note: note,
+                registrationDate: new Date().toLocaleDateString('ar-EG'),
+                lastReading: null
+            };
+            
+            systemState.patients.push(newPatient);
+            systemState.currentPatient = newPatient;
+            
+            // تحديث عرض بيانات المريض
+            document.getElementById('displayPatientId').textContent = newPatient.id;
+            document.getElementById('displayPatientName').textContent = newPatient.name;
+            
+            // إذا كان الجهاز متصلاً، احصل على بيانات حقيقية
+            if (systemState.deviceConnected) {
+                // استخدام بيانات حقيقية من الجهاز
+                if (systemState.sensorData.PS001) {
+                    document.getElementById('pressureValue').textContent = systemState.sensorData.PS001;
+                    newPatient.lastReading = systemState.sensorData.PS001;
+                } else {
+                    document.getElementById('pressureValue').textContent = pressure;
+                }
+            } else {
+                document.getElementById('pressureValue').textContent = pressure;
+            }
+            
+            // عرض نتائج حساب الضغط
+            document.getElementById('pressureResult').style.display = 'block';
+            
+            // إظهار رسالة نجاح
+            alert(`تم حفظ بيانات المريض بنجاح!\nرقم المريض: ${newPatient.id}`);
+            
+            // الانتقال إلى علامة تبويب أجهزة الاستشعار
+            switchTab('sensor-data');
+            
+            // إذا كان الجهاز متصلاً، ابدأ البث المباشر تلقائياً
+            if (systemState.deviceConnected && !systemState.liveDataActive) {
+                setTimeout(() => {
+                    startLiveData();
+                }, 1000);
+            }
+            
+            // إعادة تعيين النموذج
+            document.getElementById('patientForm').reset();
+        });
+        
+        // تحديث جدول المرضى
+        function updatePatientsTable() {
+            const tableBody = document.getElementById('patientsTableBody');
+            tableBody.innerHTML = '';
+            
+            systemState.patients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.id}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.weight}</td>
+                    <td>${patient.lastReading || patient.pressure} كجم/سم²</td>
+                    <td>${patient.registrationDate}</td>
+                    <td>
+                        <button class="btn" style="padding: 5px 10px; font-size: 14px; margin-bottom: 5px;" onclick="loadPatient(${patient.id})">تحميل</button>
+                        <button class="btn btn-danger" style="padding: 5px 10px; font-size: 14px;" onclick="deletePatient(${patient.id})">حذف</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // تحميل بيانات مريض
+        function loadPatient(patientId) {
+            const patient = systemState.patients.find(p => p.id === patientId);
+            if (patient) {
+                systemState.currentPatient = patient;
+                
+                // تحديث العرض
+                document.getElementById('displayPatientId').textContent = patient.id;
+                document.getElementById('displayPatientName').textContent = patient.name;
+                
+                // الانتقال إلى علامة تبويب أجهزة الاستشعار
+                switchTab('sensor-data');
+                
+                // إذا كان الجهاز متصلاً، ابدأ البث المباشر
+                if (systemState.deviceConnected && !systemState.liveDataActive) {
+                    startLiveData();
+                }
+                
+                alert(`تم تحميل بيانات المريض: ${patient.name}`);
+            }
+        }
+        
+        // حذف مريض
+        function deletePatient(patientId) {
+            if (confirm(`هل أنت متأكد من حذف المريض رقم ${patientId}؟`)) {
+                systemState.patients = systemState.patients.filter(patient => patient.id !== patientId);
+                updatePatientsTable();
+                alert('تم حذف المريض بنجاح');
+            }
+        }
+        
+        // رفع صورة الجهاز
+        document.getElementById('imageUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // التحقق من نوع الملف
+                if (!file.type.match('image.*')) {
+                    alert('الرجاء اختيار ملف صورة فقط!');
+                    return;
+                }
+                
+                // التحقق من حجم الملف (5MB كحد أقصى)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('حجم الملف كبير جداً! الحد الأقصى 5 ميجابايت');
+                    return;
+                }
+                
+                // قراءة الصورة وعرضها
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageUrl = e.target.result;
+                    systemState.deviceImage = {
+                        url: imageUrl,
+                        name: file.name,
+                        size: file.size,
+                        uploadDate: new Date().toLocaleDateString('ar-EG')
+                    };
+                    
+                    // تحديث الواجهة
+                    const imgElement = document.getElementById('deviceImage');
+                    imgElement.src = imageUrl;
+                    imgElement.style.display = 'block';
+                    
+                    document.getElementById('noImageMessage').style.display = 'none';
+                    document.getElementById('removeImageBtn').style.display = 'inline-block';
+                    
+                    document.getElementById('fileName').textContent = file.name;
+                    document.getElementById('fileSize').textContent = `${(file.size / 1024).toFixed(2)} كيلوبايت`;
+                    document.getElementById('uploadDate').textContent = new Date().toLocaleDateString('ar-EG');
+                    
+                    addToLog(`تم رفع صورة الجهاز: ${file.name}`, 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // تحقق من وجود صورة للجهاز
+        function checkDeviceImage() {
+            if (systemState.deviceImage) {
+                const imgElement = document.getElementById('deviceImage');
+                imgElement.src = systemState.deviceImage.url;
+                imgElement.style.display = 'block';
+                
+                document.getElementById('noImageMessage').style.display = 'none';
+                document.getElementById('removeImageBtn').style.display = 'inline-block';
+                
+                document.getElementById('fileName').textContent = systemState.deviceImage.name;
+                document.getElementById('fileSize').textContent = `${(systemState.deviceImage.size / 1024).toFixed(2)} كيلوبايت`;
+                document.getElementById('uploadDate').textContent = systemState.deviceImage.uploadDate;
+            }
+        }
+        
+        // حذف صورة الجهاز
+        function removeDeviceImage() {
+            if (confirm('هل تريد حذف صورة الجهاز؟')) {
+                systemState.deviceImage = null;
+                
+                document.getElementById('deviceImage').style.display = 'none';
+                document.getElementById('noImageMessage').style.display = 'block';
+                document.getElementById('removeImageBtn').style.display = 'none';
+                
+                document.getElementById('fileName').textContent = 'لا يوجد ملف';
+                document.getElementById('fileSize').textContent = '0 كيلوبايت';
+                document.getElementById('uploadDate').textContent = '--/--/----';
+                
+                document.getElementById('imageUpload').value = '';
+                
+                addToLog('تم حذف صورة الجهاز', 'warning');
+            }
+        }
+        
+        // بدء اختبار جديد
+        function newTest() {
+            if (confirm("هل تريد بدء اختبار جديد؟ سيتم إيقاف البث المباشر ومسح بيانات المريض الحالي.")) {
+                // إيقاف البث المباشر
+                stopLiveData();
+                
+                // إعادة تعيين النموذج
+                document.getElementById('patientForm').reset();
+                document.getElementById('pressureResult').style.display = 'none';
+                
+                // إعادة تعيين بيانات المريض الحالي
+                systemState.currentPatient = null;
+                
+                document.getElementById('displayPatientId').textContent = "جديد";
+                document.getElementById('displayPatientName').textContent = "مريض جديد";
+                
+                // الانتقال إلى علامة تبويب النموذج
+                switchTab('patient-form');
+                
+                alert("تم بدء اختبار جديد. يرجى إدخال بيانات المريض.");
+            }
+        }
+        
+        // تصدير البيانات
+        function exportData() {
+            if (systemState.patients.length === 0) {
+                alert('لا توجد بيانات مرضى للتصدير!');
+                return;
+            }
+            
+            // إنشاء محتوى CSV
+            let csvContent = "رقم المريض,الاسم,العمر,الوزن,آخر قراءة للضغط,تاريخ التسجيل\n";
+            
+            systemState.patients.forEach(patient => {
+                csvContent += `${patient.id},${patient.name},${patient.age},${patient.weight},${patient.lastReading || patient.pressure},${patient.registrationDate}\n`;
+            });
+            
+            // إنشاء رابط لتنزيل الملف
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `smart-shoe-patients-${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            addToLog('تم تصدير بيانات المرضى', 'success');
+        }
+        
+        // طباعة النتائج
+        function printResults() {
+            if (!systemState.currentPatient) {
+                alert('لا توجد بيانات مريض للطباعة!');
+                return;
+            }
+            
+            const printContent = `
+                <div style="padding: 20px; font-family: Arial, sans-serif; direction: rtl;">
+                    <h1 style="text-align: center; color: #2c3e50;">تقرير Smart Shoe - القدم السكري</h1>
+                    <hr>
+                    <h2>بيانات المريض:</h2>
+                    <p><strong>رقم المريض:</strong> ${systemState.currentPatient.id}</p>
+                    <p><strong>الاسم:</strong> ${systemState.currentPatient.name}</p>
+                    <p><strong>العمر:</strong> ${systemState.currentPatient.age}</p>
+                    <p><strong>الوزن:</strong> ${systemState.currentPatient.weight} كجم</p>
+                    <p><strong>الضغط المقاس:</strong> ${systemState.currentPatient.lastReading || systemState.currentPatient.pressure} كجم/سم²</p>
+                    
+                    <h2>بيانات أجهزة الاستشعار:</h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <tr>
+                            <th style="border: 1px solid #000; padding: 8px;">نوع المستشعر</th>
+                            <th style="border: 1px solid #000; padding: 8px;">القيمة</th>
+                            <th style="border: 1px solid #000; padding: 8px;">الوحدة</th>
+                        </tr>
+                        ${mockDevice.sensors.map(sensor => `
+                            <tr>
+                                <td style="border: 1px solid #000; padding: 8px;">${sensor.name}</td>
+                                <td style="border: 1px solid #000; padding: 8px;">${systemState.sensorData[sensor.id] || '0'}</td>
+                                <td style="border: 1px solid #000; padding: 8px;">${sensor.unit}</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                    
+                    <p style="margin-top: 30px; text-align: left; font-size: 12px;">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</p>
+                    <p style="text-align: left; font-size: 12px;">رقم الجهاز: ${mockDevice.deviceId}</p>
+                </div>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // إعدادات السحب والإفلات لصورة الجهاز
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', function() {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('imageUpload').files = files;
+                document.getElementById('imageUpload').dispatchEvent(new Event('change'));
+            }
+        });
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            // إضافة بعض البيانات الافتراضية
+            addToLog('تم تحميل نظام Smart Shoe بنجاح', 'success');
+            addToLog('جاري التهيئة...', 'warning');
+            
+            // إضافة مرضى افتراضيين
+            systemState.patients = [
+                { id: 1, name: "pation f", age: "45", weight: 70, pressure: "2.33", note: "mmmmnnnf", registrationDate: "2023-10-15", lastReading: "2.45" },
+                { id: 2, name: "patron 2", age: "52", weight: 75, pressure: "2.50", note: "mmmnnn l\"", registrationDate: "2023-10-20", lastReading: "2.61" }
+            ];
+            
+            systemState.currentPatient = systemState.patients[1];
+            
+            // تحديث العرض
+            document.getElementById('displayPatientId').textContent = systemState.currentPatient.id;
+            document.getElementById('displayPatientName').textContent = systemState.currentPatient.name;
+            
+            // تحديث جدول المرضى
+            updatePatientsTable();
+        });
+    </script>
+</body>
+</html>
